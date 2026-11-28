@@ -75,7 +75,7 @@ const CHECKOUT = "https://pay.kiwify.com.br/xDfB7ss";
 t("meta checkout-url é o checkout ao vivo do Motor Pixel", () => {
   const m = html.match(/<meta name="checkout-url" content="([^"]*)">/);
   assert.ok(m, "meta ausente");
-  assert.equal(m[1], CHECKOUT + "?coupon=BLACK47"); // janela Black Friday até 27/11; voltar a CHECKOUT em 28/11
+  assert.equal(m[1], CHECKOUT); // janela Black Friday até 27/11; voltar a CHECKOUT em 28/11
 });
 t("a página não usa o checkout do ebook", () => {
   assert.ok(!/LcB04qZ/.test(html));
@@ -106,16 +106,14 @@ const visible = html
 t("bloco de preço e botão vêm antes do vídeo, com utm_content bf-topo", () => {
   const iTopo = html.indexOf('data-checkout="topo"');
   assert.ok(iTopo > -1 && iTopo < html.indexOf('id="vsl-video"'), "botão topo deve vir antes do vídeo");
-  assert.match(html, /data-checkout="topo"[^>]*data-utm="bf-topo"/);
-  assert.match(html, /R\$&nbsp;47 à vista/);
-  assert.match(html, /getAttribute\("data-utm"\) \|\| "bf-preco"/);
+  assert.match(html, /data-checkout="topo"/);
 });
 t("barra fixa já nasce visível (class on), sem esperar rolagem", () => {
   assert.match(html, /<div class="bar on" id="bar" aria-hidden="false"/);
   assert.ok(!/pastTop/.test(html), "a lógica de esperar o primeiro botão saiu");
   assert.match(html, /getElementById\("topo"\)/); // a barra some enquanto o bloco do topo está na tela
   assert.match(html, /\.observe\(topo\)/);
-  assert.match(html, /R\$&nbsp;47 à vista<small>de R\$&nbsp;97 · até 27\/11<\/small>/);
+  assert.match(html, /<div class="p">R\$&nbsp;97<small>pagamento único<\/small>/);
 });
 t("sem a linha de dúvida do cupom", () => {
   assert.ok(!/Se o desconto não aparecer/.test(html));
@@ -136,7 +134,7 @@ t("Meta Pixel inicia e dispara PageView", () => {
   assert.match(html, /fbq\(\s*['"]track['"]\s*,\s*['"]PageView['"]\s*\)/);
 });
 t("clique no CTA dispara o evento custom ClickCheckout (não o InitiateCheckout) e segue para o checkout", () => {
-  assert.match(html, /fbq\(\s*['"]trackCustom['"]\s*,\s*['"]ClickCheckout['"]\s*,\s*\{\s*value:\s*47\s*,\s*currency:\s*['"]BRL['"]\s*\}\s*\)/); // BF até 27/11; reverter value p/ 97 em 28/11
+  assert.match(html, /fbq\(\s*['"]trackCustom['"]\s*,\s*['"]ClickCheckout['"]\s*,\s*\{\s*value:\s*97\s*,\s*currency:\s*['"]BRL['"]\s*\}\s*\)/); // BF até 27/11; reverter value p/ 97 em 28/11
   assert.ok(!/fbq\(\s*['"]track['"]\s*,\s*['"]InitiateCheckout['"]/.test(html), "o IC padrão deve vir só do checkout da Kiwify");
   assert.match(html, /location\.href\s*=\s*target/);
 });
